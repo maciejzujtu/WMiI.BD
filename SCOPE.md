@@ -1,120 +1,120 @@
-# School database: scope
+# Baza danych szkoły: zakres projektu
 
-Dec 31, 2026 · @Maciej
+31 gru 2026 · @Maciej
 
-## Goal
+## Temat “Baza danych szkoły”
 
-The database is a liceum’s electronic register for one school year, in the style of the Vulcan app: teachers enter lessons, attendance and grades, and students see everything about their own school day in one place. This is course topic 2 as written (subjects, teachers, students and their grades, classes and lessons), so it needs only a reservation on Pegaz.
+Baza danych to elektroniczny dziennik liceum na jeden rok szkolny, w stylu aplikacji Vulcan: nauczyciele wpisują lekcje, obecności i oceny, a uczniowie widzą w jednym miejscu wszystko o swoim dniu w szkole. To temat nr 2 z listy w niezmienionej formie (przedmioty, nauczyciele, uczniowie i ich stopnie, klasy i lekcje), więc wystarczy go zarezerwować na Pegazie.
 
-**Why the school needs it.** Every school has to know who is in which class, who teaches what and when, what happened in each lesson, and how each student is doing. Without one database a teacher can be booked into two rooms at once, a grade can go missing, and a retaken test can overwrite the first result with no trace. The database stores each fact once and enforces those rules itself.
+**Po co szkole taka baza.** Każda szkoła musi wiedzieć, kto jest w której klasie, kto czego i kiedy uczy, co działo się na każdej lekcji i jak radzi sobie każdy uczeń. Bez jednej bazy nauczyciel może trafić do dwóch sal naraz, ocena może zginąć, a poprawiony sprawdzian może nadpisać pierwszy wynik bez śladu. Baza zapisuje każdy fakt raz i sama pilnuje tych reguł.
 
-**Who uses it:**
+**Kto z niej korzysta:**
 
-- **Students** see their grades, timetable, attendance, upcoming tests and homework, teachers’ notes, announcements, substitutions and the lucky number.
-- **Teachers** record each lesson’s topic and attendance, enter and correct grades, announce tests, set homework and write notes.
+- **Uczniowie** widzą swoje oceny, plan lekcji, frekwencję, nadchodzące sprawdziany i zadania domowe, uwagi, ogłoszenia, zastępstwa i szczęśliwy numerek.
+- **Nauczyciele** wpisują temat i obecność na każdej lekcji, wystawiają i poprawiają oceny, zapowiadają sprawdziany, zadają zadania domowe i wpisują uwagi.
 
-**Assumptions and limits.** One liceum, one school year, no class groups. Grades are plain 1 to 6, running grades only, with no terms or final grades. Parents, messages, fees and the canteen are out of scope. All data is generated test data.
+**Założenia i ograniczenia.** Jedno liceum, jeden rok szkolny, bez podziału klas na grupy. Oceny to zwykła skala 1 do 6, tylko oceny bieżące, bez semestrów i ocen końcowych. Rodzice, wiadomości, opłaty i stołówka są poza zakresem. Wszystkie dane są wygenerowanymi danymi testowymi.
 
-## Screens
+## Ekrany
 
-The app has a student side, which is the main product, and a small teacher panel that feeds it.
+Aplikacja ma część dla ucznia, która jest głównym produktem, i mały panel nauczyciela, który dostarcza jej dane.
 
-| Screen | User | Data shown |
+| Ekran | Użytkownik | Wyświetlane dane |
 | --- | --- | --- |
-| Home | Student | Today’s lessons, the lucky number, new grades, new announcements, today’s substitutions |
-| Grades | Student | Grades per subject with type, date, teacher, and the plain average; a corrected grade shows its earlier value |
-| Timetable | Student | The week’s lessons: time, subject, teacher, classroom, with changes from substitutions marked |
-| Attendance | Student | Each lesson marked present, absent, late or excused, with the attendance share per subject |
-| Tests and homework | Student | Upcoming tests and homework with subject, date and description |
-| Notes | Student | Teachers’ notes, positive or negative, with date and teacher |
-| Announcements | Student | School-wide or class announcements |
-| My lessons | Teacher | Today’s lessons from their timetable and substitutions |
-| Lesson | Teacher | Record the topic and mark attendance for the whole class |
-| Grade book | Teacher | Add or correct a grade for a student in a subject they teach |
-| Tests, homework, notes | Teacher | Announce a test, set homework, write a note |
+| Strona główna | Uczeń | Dzisiejsze lekcje, szczęśliwy numerek, nowe oceny, nowe ogłoszenia, dzisiejsze zastępstwa |
+| Oceny | Uczeń | Oceny z każdego przedmiotu z rodzajem, datą, nauczycielem i zwykłą średnią; poprawiona ocena pokazuje wcześniejszą wartość |
+| Plan lekcji | Uczeń | Lekcje w tygodniu: godzina, przedmiot, nauczyciel, sala, z zaznaczonymi zmianami z zastępstw |
+| Frekwencja | Uczeń | Każda lekcja oznaczona jako obecny, nieobecny, spóźniony lub usprawiedliwiony, z procentem obecności z każdego przedmiotu |
+| Sprawdziany i zadania | Uczeń | Nadchodzące sprawdziany i zadania domowe z przedmiotem, datą i opisem |
+| Uwagi | Uczeń | Uwagi nauczycieli, pozytywne lub negatywne, z datą i nauczycielem |
+| Ogłoszenia | Uczeń | Ogłoszenia dla całej szkoły lub dla klasy |
+| Moje lekcje | Nauczyciel | Dzisiejsze lekcje z planu i zastępstw |
+| Lekcja | Nauczyciel | Wpisanie tematu i obecności dla całej klasy |
+| Dziennik ocen | Nauczyciel | Dodanie lub poprawienie oceny ucznia z przedmiotu, którego uczy |
+| Sprawdziany, zadania, uwagi | Nauczyciel | Zapowiedź sprawdzianu, zadanie domowe, wpisanie uwagi |
 
-The course GUI requirement (add, edit, delete and browse one table) fits the teacher’s grade book, or a simple student list.
+Wymóg GUI z kursu (dodawanie, edycja, usuwanie i przeglądanie jednej tabeli) pasuje do dziennika ocen nauczyciela albo do prostej listy uczniów.
 
-## Database: 21 tables in three modules
+## Baza danych: 21 tabel w trzech modułach
 
-The 21 tables split into three modules of 7, one per person. Module A is who and what the school has, module B is when and where lessons happen, and module C is what students get marked and told.
+21 tabel dzieli się na trzy moduły po 7, po jednym na osobę. Moduł A to kto i co jest w szkole, moduł B to kiedy i gdzie odbywają się lekcje, a moduł C to oceny i informacje, które dostaje uczeń.
 
-| Module | Table | Holds |
+| Moduł | Tabela | Co przechowuje |
 | --- | --- | --- |
-| A. People and school structure | person | Shared fields for everyone: first name, surname, PESEL, email, phone |
-| A | student | Student-only fields: class, number in the register |
-| A | teacher | Teacher-only fields: academic title, hire date, homeroom class |
-| A | user\_account | Login, password hash, role (student or teacher) |
-| A | class | A class such as 2B, with its profile (mat-fiz, biol-chem) |
-| A | subject | Subjects: maths, Polish, English |
-| A | classroom | Room number, floor, number of seats |
-| B. Timetable and lessons | teaching\_assignment | Who teaches which subject to which class, and hours per week |
-| B | lesson\_slot | Bell times: lesson 1 is 8:00 to 8:45, and so on |
-| B | timetable\_entry | A teaching assignment on a weekday, in a slot and a room, valid from and to |
-| B | lesson | A lesson that took place on a date, with its topic |
-| B | attendance | Each student at each lesson: present, absent, late or excused |
-| B | substitution | A lesson taken by another teacher, moved or cancelled |
-| B | lucky\_number | The day’s lucky number |
-| C. Grades and notices | grade\_type | Test, quiz, oral answer, homework, activity |
-| C | grade | A student’s grade from 1 to 6 in a subject, with type, date and teacher |
-| C | grade\_history | The earlier value of a grade after a retake or correction, with date and reason |
-| C | test | A test announced for a class: subject, date, scope |
-| C | homework | Homework for a class: subject, set date, due date, description |
-| C | remark | A teacher’s note about a student, positive or negative |
-| C | announcement | A school-wide or class announcement with a publish date |
+| A. Osoby i struktura szkoły | person | Wspólne dane każdej osoby: imię, nazwisko, PESEL, e-mail, telefon |
+| A | student | Dane tylko ucznia: klasa, numer w dzienniku |
+| A | teacher | Dane tylko nauczyciela: tytuł, data zatrudnienia, klasa, której jest wychowawcą |
+| A | user\_account | Login, skrót hasła, rola (uczeń lub nauczyciel) |
+| A | class | Klasa, np. 2B, z profilem (mat-fiz, biol-chem) |
+| A | subject | Przedmioty: matematyka, polski, angielski |
+| A | classroom | Numer sali, piętro, liczba miejsc |
+| B. Plan i lekcje | teaching\_assignment | Kto uczy jakiego przedmiotu w jakiej klasie i ile godzin tygodniowo |
+| B | lesson\_slot | Dzwonki: lekcja 1 to 8:00 do 8:45 itd. |
+| B | timetable\_entry | Przydział w danym dniu tygodnia, na danej godzinie i w sali, z datami obowiązywania od i do |
+| B | lesson | Lekcja, która się odbyła danego dnia, z tematem |
+| B | attendance | Każdy uczeń na każdej lekcji: obecny, nieobecny, spóźniony lub usprawiedliwiony |
+| B | substitution | Lekcja prowadzona przez innego nauczyciela, przeniesiona lub odwołana |
+| B | lucky\_number | Szczęśliwy numerek na dany dzień |
+| C. Oceny i informacje | grade\_type | Sprawdzian, kartkówka, odpowiedź ustna, zadanie domowe, aktywność |
+| C | grade | Ocena ucznia od 1 do 6 z przedmiotu, z rodzajem, datą i nauczycielem |
+| C | grade\_history | Wcześniejsza wartość oceny po poprawie, z datą i powodem |
+| C | test | Sprawdzian zapowiedziany dla klasy: przedmiot, data, zakres |
+| C | homework | Zadanie domowe dla klasy: przedmiot, data zadania, termin, opis |
+| C | remark | Uwaga nauczyciela o uczniu, pozytywna lub negatywna |
+| C | announcement | Ogłoszenie dla całej szkoły lub klasy, z datą publikacji |
 
-The course asks for 8 tables per person; the team settled on 21 for now and will confirm with the lab instructor. Three easy additions if needed: days off, absence excuses and homework submissions.
+Kurs wymaga 8 tabel na osobę; zespół zostaje na razie przy 21 i potwierdzi to z prowadzącym. Trzy łatwe dodatkowe tabele w razie potrzeby: dni wolne, usprawiedliwienia nieobecności i oddane zadania domowe.
 
-## Course requirements
+## Wymagania kursu
 
-The agreed scope covers every requirement except the table count. The views, procedures and triggers below are proposals, to be confirmed.
+Uzgodniony zakres spełnia każde wymaganie oprócz liczby tabel. Widoki, procedury i wyzwalacze poniżej to propozycje do potwierdzenia.
 
-| Requirement | How the database meets it |
+| Wymaganie | Jak baza je spełnia |
 | --- | --- |
-| 8 tables per person, at least 10 in total | 21 tables, 7 per person; 3 short of 24 (see above) |
-| Attributes that change over time | timetable\_entry with valid from and to dates; grade\_history keeps a grade’s earlier values |
-| Inheritance | person as the parent, with student and teacher as children, one table each |
-| 10 views or functions | Listed below |
-| 5 stored procedures | Listed below, 6 proposed |
-| 5 triggers | Listed below, 6 proposed |
-| Backup strategy | Weekly full backup, daily differential, 30 days kept, one test restore a month |
-| GUI for one table (extra 6 points) | Teacher’s grade book: add, edit, delete and browse grades |
+| 8 tabel na osobę, co najmniej 10 w sumie | 21 tabel, 7 na osobę (patrz wyżej) |
+| Atrybuty zmieniające się w czasie | timetable\_entry z datami obowiązywania od i do; grade\_history przechowuje wcześniejsze wartości ocen |
+| Dziedziczenie | person jako tabela nadrzędna, student i teacher jako podrzędne, każda w osobnej tabeli |
+| 10 widoków lub funkcji | Lista poniżej |
+| 5 procedur składowanych | Lista poniżej, proponowanych 6 |
+| 5 wyzwalaczy | Lista poniżej, proponowanych 6 |
+| Strategia kopii zapasowych | Pełna kopia raz w tygodniu, różnicowa codziennie, przechowywanie 30 dni, testowe odtworzenie raz w miesiącu |
+| GUI dla jednej tabeli (dodatkowe 6 pkt) | Dziennik ocen nauczyciela: dodawanie, edycja, usuwanie i przeglądanie ocen |
 
-**Views and functions (proposed)**
+**Widoki i funkcje (propozycja)**
 
-1. A class’s timetable for a given week, with substitutions applied
-2. A teacher’s timetable for a given week
-3. A student’s grades per subject with the average
-4. Function: a student’s average in a subject
-5. Class averages per subject
-6. Attendance share per student and subject
-7. Students at risk: an average below 2 or attendance below 50% in any subject
-8. Free classrooms in a given slot
-9. Upcoming tests and homework for a class
-10. A student’s home screen: today’s lessons, new grades, lucky number, announcements
+1. Plan lekcji klasy na dany tydzień z uwzględnionymi zastępstwami
+2. Plan lekcji nauczyciela na dany tydzień
+3. Oceny ucznia z każdego przedmiotu ze średnią
+4. Funkcja: średnia ucznia z przedmiotu
+5. Średnie klas z każdego przedmiotu
+6. Procent obecności ucznia z każdego przedmiotu
+7. Uczniowie zagrożeni: średnia poniżej 2 lub obecność poniżej 50% z któregoś przedmiotu
+8. Wolne sale na danej godzinie lekcyjnej
+9. Nadchodzące sprawdziany i zadania domowe klasy
+10. Strona główna ucznia: dzisiejsze lekcje, nowe oceny, szczęśliwy numerek, ogłoszenia
 
-**Stored procedures (proposed)**
+**Procedury składowane (propozycja)**
 
-1. Add a student, creating the person, student and account rows together
-2. Record a lesson and mark the whole class present, so the teacher only changes the exceptions
-3. Add or correct a grade, saving the old value to history
-4. Assign a substitution
-5. Draw the day’s lucky number
-6. Publish a new timetable entry and close the old one
+1. Dodanie ucznia: rekordy w person, student i user\_account naraz
+2. Zapisanie lekcji z obecnością całej klasy domyślnie ustawioną na obecny, żeby nauczyciel zmieniał tylko wyjątki
+3. Dodanie lub poprawienie oceny z zapisem starej wartości w historii
+4. Przydzielenie zastępstwa
+5. Losowanie szczęśliwego numerka na dany dzień
+6. Wprowadzenie nowego wpisu w planie i zamknięcie starego
 
-**Triggers (proposed)**
+**Wyzwalacze (propozycja)**
 
-1. A grade must be from 1 to 6
-2. Changing a grade writes its old value to grade\_history
-3. A teacher cannot have two lessons in the same slot
-4. A classroom cannot hold two lessons in the same slot
-5. A class can have at most 3 tests a week
-6. A teacher can grade only subjects they teach to that student’s class
+1. Ocena musi być z zakresu 1 do 6
+2. Zmiana oceny zapisuje jej starą wartość w grade\_history
+3. Nauczyciel nie może mieć dwóch lekcji na tej samej godzinie
+4. W sali nie mogą odbywać się dwie lekcje na tej samej godzinie
+5. Klasa może mieć najwyżej 3 sprawdziany w tygodniu
+6. Nauczyciel może wystawić ocenę tylko z przedmiotu, którego uczy w klasie danego ucznia
 
-## Open questions
+## Otwarte pytania
 
-- [ ] Reserve topic 2 on Pegaz; each topic goes to one group only. Backups: topic 4 (cinema) or topic 1 (transport).
-- [ ] Confirm with the lab instructor that 21 tables is enough; otherwise add the 3 spares.
-- [ ] Who owns modules A, B and C?
-- [ ] Confirm the proposed views, procedures and triggers.
-- [ ] Is a web page enough for the GUI points, or does it have to be a desktop app?
+- [ ] Zarezerwować temat 2 na Pegazie; każdy temat może mieć tylko jedna grupa. Tematy zapasowe: 4 (kino) lub 1 (komunikacja miejska).
+- [ ] Potwierdzić z prowadzącym, że 21 tabel wystarczy; w przeciwnym razie dodać 3 zapasowe.
+- [ ] Kto bierze moduły A, B i C?
+- [ ] Potwierdzić proponowane widoki, procedury i wyzwalacze.
+- [ ] Czy na punkty za GUI wystarczy strona internetowa, czy musi to być aplikacja desktopowa?
