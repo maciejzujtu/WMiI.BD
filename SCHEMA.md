@@ -23,34 +23,69 @@ Skrypty uruchamiają się zawsze w kolejności **A → B → C**. Moduły B i C 
 ## Diagram powiązań
 
 ```mermaid
-erDiagram
-    person ||--o| student : "jest"
-    person ||--o| teacher : "jest"
-    person ||--o| user_account : "loguje się"
-    teacher |o--o| class : "wychowawca"
-    class ||--o{ student : "ma"
-    teacher ||--o{ teaching_assignment : "uczy"
-    class ||--o{ teaching_assignment : ""
-    subject ||--o{ teaching_assignment : ""
-    teaching_assignment ||--o{ timetable_entry : "w planie"
-    lesson_slot ||--o{ timetable_entry : ""
-    classroom ||--o{ timetable_entry : ""
-    timetable_entry ||--o{ lesson : "odbyła się"
-    timetable_entry ||--o{ substitution : ""
-    lesson ||--o{ attendance : ""
-    student ||--o{ attendance : ""
-    student ||--o{ absence_excuse : ""
-    student ||--o{ grade : ""
-    subject ||--o{ grade : ""
-    grade_type ||--o{ grade : ""
-    grade ||--o{ grade_history : "poprawki"
-    class ||--o{ test : ""
-    class ||--o{ homework : ""
-    homework ||--o{ homework_submission : ""
-    student ||--o{ homework_submission : ""
-    student ||--o{ remark : ""
-    class |o--o{ announcement : ""
+flowchart LR
+    subgraph A["Moduł A: osoby i struktura"]
+        person["person"]
+        teacher["teacher"]
+        student["student"]
+        user_account["user_account"]
+        cls["class"]
+        subject["subject"]
+        classroom["classroom"]
+        day_off["day_off"]
+    end
+    subgraph B["Moduł B: plan i lekcje"]
+        lesson_slot["lesson_slot"]
+        teaching_assignment["teaching_assignment"]
+        timetable_entry["timetable_entry"]
+        lesson["lesson"]
+        attendance["attendance"]
+        substitution["substitution"]
+        lucky_number["lucky_number"]
+        absence_excuse["absence_excuse"]
+    end
+    subgraph C["Moduł C: oceny i informacje"]
+        grade_type["grade_type"]
+        grade["grade"]
+        grade_history["grade_history"]
+        test["test"]
+        homework["homework"]
+        homework_submission["homework_submission"]
+        remark["remark"]
+        announcement["announcement"]
+    end
+
+    teacher --> person
+    student --> person
+    user_account --> person
+    student --> cls
+    cls -->|wychowawca| teacher
+
+    teaching_assignment --> teacher
+    teaching_assignment --> cls
+    teaching_assignment --> subject
+    timetable_entry --> teaching_assignment
+    timetable_entry --> lesson_slot
+    timetable_entry --> classroom
+    lesson --> timetable_entry
+    attendance --> lesson
+    attendance --> student
+    substitution --> timetable_entry
+    absence_excuse --> student
+
+    grade --> student
+    grade --> subject
+    grade --> grade_type
+    grade_history --> grade
+    test --> cls
+    homework --> cls
+    homework_submission --> homework
+    homework_submission --> student
+    remark --> student
+    announcement --> cls
 ```
+
+Strzałka `X --> Y` znaczy, że tabela X ma klucz obcy wskazujący na Y. Dla czytelności pominięto część strzałek do `teacher` i `subject`; pełna lista kluczy jest w tabelach poniżej.
 
 ## Moduł A: osoby i struktura szkoły
 
