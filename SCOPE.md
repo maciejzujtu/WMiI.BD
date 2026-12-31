@@ -4,20 +4,26 @@
 
 ## Temat “Baza danych szkoły”
 
-Baza danych to elektroniczny dziennik liceum na jeden rok szkolny, w stylu aplikacji Vulcan: nauczyciele wpisują lekcje, obecności i oceny, a uczniowie widzą w jednym miejscu wszystko o swoim dniu w szkole. To temat nr 2 z listy w niezmienionej formie (przedmioty, nauczyciele, uczniowie i ich stopnie, klasy i lekcje), więc wystarczy go zarezerwować na Pegazie.
+Baza danych to elektroniczny dziennik liceum, można inspirować się aplikacją Vulcan.  Nauczyciele wpisują lekcje, obecności i oceny, a uczniowie widzą w jednym miejscu wszystko o swoim dniu w szkole.
 
-**Po co szkole taka baza.** Każda szkoła musi wiedzieć, kto jest w której klasie, kto czego i kiedy uczy, co działo się na każdej lekcji i jak radzi sobie każdy uczeń. Bez jednej bazy nauczyciel może trafić do dwóch sal naraz, ocena może zginąć, a poprawiony sprawdzian może nadpisać pierwszy wynik bez śladu. Baza zapisuje każdy fakt raz i sama pilnuje tych reguł.
-
-**Kto z niej korzysta:**
+**Dynamika bazy danych**
 
 - **Uczniowie** widzą swoje oceny, plan lekcji, frekwencję, nadchodzące sprawdziany i zadania domowe, uwagi, ogłoszenia, zastępstwa i szczęśliwy numerek.
 - **Nauczyciele** wpisują temat i obecność na każdej lekcji, wystawiają i poprawiają oceny, zapowiadają sprawdziany, zadają zadania domowe i wpisują uwagi.
 
-**Założenia i ograniczenia.** Jedno liceum, jeden rok szkolny, bez podziału klas na grupy. Oceny to zwykła skala 1 do 6, tylko oceny bieżące, bez semestrów i ocen końcowych. Rodzice, wiadomości, opłaty i stołówka są poza zakresem. Wszystkie dane są wygenerowanymi danymi testowymi.
+#### Ograniczenia i założenia
 
-## Ekrany
+- Jedno liceum,
 
-Aplikacja ma część dla ucznia, która jest głównym produktem, i mały panel nauczyciela, który dostarcza jej dane.
+* jeden rok szkolny, bez podziału klas na grupy (czyli nie przechowujemy poprzednich lat szkolnych itp.)
+* &#32;Oceny to zwykła skala 1 do 6, tylko oceny bieżące,
+* bez semestrów i ocen końcowych.
+* Rodzice, wysyłanie wiadomości, opłaty i stołówka są poza zakresem.
+* Wszystkie dane są wygenerowanymi danymi testowymi.
+
+#### Ekrany
+
+Aplikacja ma część dla ucznia, która jest głównym produktem, mały panel nauczyciela, który dostarcza jej dane.
 
 | Ekran | Użytkownik | Wyświetlane dane |
 | --- | --- | --- |
@@ -35,43 +41,48 @@ Aplikacja ma część dla ucznia, która jest głównym produktem, i mały panel
 
 Wymóg GUI z kursu (dodawanie, edycja, usuwanie i przeglądanie jednej tabeli) pasuje do dziennika ocen nauczyciela albo do prostej listy uczniów.
 
-## Baza danych: 21 tabel w trzech modułach
+## Baza danych: 24 tabele w trzech modułach
 
-21 tabel dzieli się na trzy moduły po 7, po jednym na osobę. Moduł A to kto i co jest w szkole, moduł B to kiedy i gdzie odbywają się lekcje, a moduł C to oceny i informacje, które dostaje uczeń.
+24 tabele dzielą się na trzy moduły po 8, po jednym na osobę.
+
+- Moduł A to kto i co jest w szkole,
+- Moduł B to kiedy i gdzie odbywają się lekcje,
+- Moduł C to oceny i informacje, które dostaje uczeń.
 
 | Moduł | Tabela | Co przechowuje |
 | --- | --- | --- |
-| A. Osoby i struktura szkoły | person | Wspólne dane każdej osoby: imię, nazwisko, PESEL, e-mail, telefon |
+| A | person | Wspólne dane każdej osoby: imię, nazwisko, PESEL, e-mail, telefon |
 | A | student | Dane tylko ucznia: klasa, numer w dzienniku |
 | A | teacher | Dane tylko nauczyciela: tytuł, data zatrudnienia, klasa, której jest wychowawcą |
 | A | user\_account | Login, skrót hasła, rola (uczeń lub nauczyciel) |
 | A | class | Klasa, np. 2B, z profilem (mat-fiz, biol-chem) |
 | A | subject | Przedmioty: matematyka, polski, angielski |
 | A | classroom | Numer sali, piętro, liczba miejsc |
-| B. Plan i lekcje | teaching\_assignment | Kto uczy jakiego przedmiotu w jakiej klasie i ile godzin tygodniowo |
+| A | day\_off | Dni wolne od zajęć: święta, ferie, dni dyrektorskie |
+| B | teaching\_assignment | Kto uczy jakiego przedmiotu w jakiej klasie i ile godzin tygodniowo |
 | B | lesson\_slot | Dzwonki: lekcja 1 to 8:00 do 8:45 itd. |
 | B | timetable\_entry | Przydział w danym dniu tygodnia, na danej godzinie i w sali, z datami obowiązywania od i do |
 | B | lesson | Lekcja, która się odbyła danego dnia, z tematem |
 | B | attendance | Każdy uczeń na każdej lekcji: obecny, nieobecny, spóźniony lub usprawiedliwiony |
 | B | substitution | Lekcja prowadzona przez innego nauczyciela, przeniesiona lub odwołana |
 | B | lucky\_number | Szczęśliwy numerek na dany dzień |
-| C. Oceny i informacje | grade\_type | Sprawdzian, kartkówka, odpowiedź ustna, zadanie domowe, aktywność |
+| B | absence\_excuse | Usprawiedliwienie nieobecności: uczeń zgłasza, wychowawca zatwierdza lub odrzuca |
+| C | grade\_type | Sprawdzian, kartkówka, odpowiedź ustna, zadanie domowe, aktywność |
 | C | grade | Ocena ucznia od 1 do 6 z przedmiotu, z rodzajem, datą i nauczycielem |
 | C | grade\_history | Wcześniejsza wartość oceny po poprawie, z datą i powodem |
 | C | test | Sprawdzian zapowiedziany dla klasy: przedmiot, data, zakres |
 | C | homework | Zadanie domowe dla klasy: przedmiot, data zadania, termin, opis |
+| C | homework\_submission | Oddane zadanie domowe: uczeń, data oddania, czy w terminie |
 | C | remark | Uwaga nauczyciela o uczniu, pozytywna lub negatywna |
 | C | announcement | Ogłoszenie dla całej szkoły lub klasy, z datą publikacji |
 
-Kurs wymaga 8 tabel na osobę; zespół zostaje na razie przy 21 i potwierdzi to z prowadzącym. Trzy łatwe dodatkowe tabele w razie potrzeby: dni wolne, usprawiedliwienia nieobecności i oddane zadania domowe.
-
 ## Wymagania kursu
 
-Uzgodniony zakres spełnia każde wymaganie oprócz liczby tabel. Widoki, procedury i wyzwalacze poniżej to propozycje do potwierdzenia.
+Uzgodniony zakres spełnia wszystkie wymagania ze `CONTEXT.md` który jest przepisanym plikiem z kursu BD na Pegazie. Widoki, procedury i wyzwalacze poniżej to propozycje, a nie jakieś strict requirement tutaj.
 
 | Wymaganie | Jak baza je spełnia |
 | --- | --- |
-| 8 tabel na osobę, co najmniej 10 w sumie | 21 tabel, 7 na osobę (patrz wyżej) |
+| 8 tabel na osobę, co najmniej 10 w sumie | 24 tabele, 8 na osobę (patrz wyżej) |
 | Atrybuty zmieniające się w czasie | timetable\_entry z datami obowiązywania od i do; grade\_history przechowuje wcześniejsze wartości ocen |
 | Dziedziczenie | person jako tabela nadrzędna, student i teacher jako podrzędne, każda w osobnej tabeli |
 | 10 widoków lub funkcji | Lista poniżej |
@@ -105,16 +116,24 @@ Uzgodniony zakres spełnia każde wymaganie oprócz liczby tabel. Widoki, proced
 **Wyzwalacze (propozycja)**
 
 1. Ocena musi być z zakresu 1 do 6
-2. Zmiana oceny zapisuje jej starą wartość w grade\_history
+2. Zmiana oceny zapisuje jej starą wartość w `grade_history`
 3. Nauczyciel nie może mieć dwóch lekcji na tej samej godzinie
 4. W sali nie mogą odbywać się dwie lekcje na tej samej godzinie
 5. Klasa może mieć najwyżej 3 sprawdziany w tygodniu
 6. Nauczyciel może wystawić ocenę tylko z przedmiotu, którego uczy w klasie danego ucznia
 
-## Otwarte pytania
+## Technologie
 
-- [ ] Zarezerwować temat 2 na Pegazie; każdy temat może mieć tylko jedna grupa. Tematy zapasowe: 4 (kino) lub 1 (komunikacja miejska).
-- [ ] Potwierdzić z prowadzącym, że 21 tabel wystarczy; w przeciwnym razie dodać 3 zapasowe.
-- [ ] Kto bierze moduły A, B i C?
-- [ ] Potwierdzić proponowane widoki, procedury i wyzwalacze.
-- [ ] Czy na punkty za GUI wystarczy strona internetowa, czy musi to być aplikacja desktopowa?
+Baza działa na MySQL, aplikacja to strona internetowa w Pythonie, a całość uruchamia się jednym poleceniem przez Docker Compose.
+
+| Element | Wybór | Status |
+| --- | --- | --- |
+| Silnik bazy | MySQL, proponowana wersja 9.7 LTS (8.4 LTS też zadziała) | Zdecydowane: MySQL; wersja do potwierdzenia |
+| Język aplikacji | Python | Zdecydowane |
+| Rodzaj aplikacji | Strona internetowa | Zdecydowane |
+| Framework i sterownik | Flask z szablonami HTML, sterownik PyMySQL | Propozycja |
+| Środowisko | Docker Compose: kontener MySQL i kontener aplikacji, ten sam na każdym laptopie | Zdecydowane |
+| Dane testowe | Skrypt w Pythonie generujący uczniów, oceny i lekcje | Propozycja |
+| Sprawdzenie w GitHubie | Przy każdym pushu baza budowana od zera ze skryptów SQL | Propozycja |
+
+Skrypty SQL leżą w osobnych folderach: tabele, widoki, procedury, wyzwalacze i dane testowe. MySQL nie pozwala wyzwalaczowi zmieniać tabeli, na której działa, ale żaden z zaproponowanych wyzwalaczy tego nie wymaga; błędy zgłaszają przez `SIGNAL`.
