@@ -1,6 +1,6 @@
 # Osoba B: plan lekcji i lekcje
 
-Moduł B to kiedy i gdzie odbywają się lekcje. Tabele B wskazują tylko na tabele A, nie na C. Kolumny i klucze są w [SCHEMA.md](https://claude.ai/artifact/22gBbnWh87nCXtAy2u5CAF).
+Moduł B to kiedy i gdzie odbywają się lekcje. Tabele B wskazują tylko na tabele A, nie na C. Kolumny i klucze są w [SCHEMA.md](../SCHEMA.md).
 
 ## Tabele (8)
 
@@ -40,7 +40,7 @@ Moduł B to kiedy i gdzie odbywają się lekcje. Tabele B wskazują tylko na tab
 
 - Godziny lekcyjne, przydziały nauczycieli do klas, plan na cały rok, lekcje z obecnością, kilka zastępstw
 
-## Lista zadań
+## TODO
 
 - [ ] Tabele modułu B w `sql/b` (można pisać od razu według SCHEMA.md)
 - [ ] Dane testowe modułu B

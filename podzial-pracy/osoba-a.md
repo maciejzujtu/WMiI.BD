@@ -1,6 +1,6 @@
 # Osoba A: ludzie i struktura szkoły
 
-Moduł A to kto i co jest w szkole. Inne moduły wskazują na te tabele, więc A zaczyna pierwsza. Tabel jest tu najmniej, dlatego A dodatkowo przygotowuje wspólną infrastrukturę projektu. Kolumny i klucze są w [SCHEMA.md](https://claude.ai/artifact/22gBbnWh87nCXtAy2u5CAF).
+Moduł A to kto i co jest w szkole. Inne moduły wskazują na te tabele, więc A zaczyna pierwsza. Tabel jest tu najmniej, dlatego A dodatkowo przygotowuje wspólną infrastrukturę projektu. Kolumny i klucze są w [SCHEMA.md](../SCHEMA.md).
 
 ## Tabele (8)
 
@@ -41,7 +41,7 @@ Moduł A to kto i co jest w szkole. Inne moduły wskazują na te tabele, więc A
 
 - Kilka klas, nauczyciele, około 25 uczniów na klasę, przedmioty, sale i dni wolne
 
-## Lista zadań
+## TODO
 
 - [ ] Foldery w repo i Docker Compose
 - [ ] Tabele modułu A w `sql/a`

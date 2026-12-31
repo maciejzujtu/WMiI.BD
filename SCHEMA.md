@@ -1,24 +1,11 @@
 # Kontrakt schematu bazy danych szkoły
 
-To jedyne źródło prawdy o nazwach tabel, kolumn i kluczy. Każdy pisze `CREATE TABLE` dla swojego modułu według tego pliku. Zmiana czegokolwiek tutaj wymaga zgody właściciela tabeli i aktualizacji tego pliku w tym samym commicie.
-
-Silnik: MySQL (InnoDB, `utf8mb4`). Status: **szkic do uwag**.
-
 ## Konwencje
 
-- Nazwy tabel i kolumn: `snake_case`, po angielsku, tabele w liczbie pojedynczej (`student`, nie `students`).
-- Klucz główny: `id INT AUTO_INCREMENT`. Wyjątek: `student` i `teacher` mają klucz `person_id` (dziedziczenie).
-- Klucz obcy: `<tabela>_id`, np. `class_id`. Kolumny wskazujące na nauczyciela nazywają się `teacher_id` (lub z przedrostkiem, np. `substitute_teacher_id`) i wskazują na `teacher.person_id`.
-- Daty: `DATE`, momenty w czasie: `DATETIME`, godziny: `TIME`.
-- `NN` = `NOT NULL`, `UQ` = `UNIQUE`.
-
-## Kolejność tworzenia
-
-Skrypty uruchamiają się zawsze w kolejności **A → B → C**. Moduły B i C zależą tylko od A, a nie od siebie nawzajem.
-
-1. A: `person`, `teacher`, `class`, `student`, `user_account`, `subject`, `classroom`, `day_off`
-2. B: `lesson_slot`, `teaching_assignment`, `timetable_entry`, `lesson`, `attendance`, `substitution`, `lucky_number`, `absence_excuse`
-3. C: `grade_type`, `grade`, `grade_history`, `test`, `homework`, `homework_submission`, `remark`, `announcement`
+- Każda tabela ma klucz główny `id`, nadawany automatycznie.
+- Wyjątek: `student` i `teacher` mają klucz `person_id`, bo dziedziczą po `person`.
+- Klucz obcy nazywa się jak tabela, na którą wskazuje, np. `class_id`.
+- Klucz obcy do nauczyciela to `teacher_id` i wskazuje na `teacher.person_id`.
 
 ## Diagram powiązań
 
@@ -85,246 +72,265 @@ flowchart LR
     announcement --> cls
 ```
 
-Strzałka `X --> Y` znaczy, że tabela X ma klucz obcy wskazujący na Y. Dla czytelności pominięto część strzałek do `teacher` i `subject`; pełna lista kluczy jest w tabelach poniżej.
+- Strzałka z X do Y znaczy, że tabela X ma klucz obcy wskazujący na Y.
+- Dla czytelności pominięto część strzałek do teacher i subject.
 
-## Moduł A: osoby i struktura szkoły
+## Moduł A
 
-### person
+### 1. person
+
 | Kolumna | Typ | Uwagi |
 | --- | --- | --- |
 | id | INT | PK |
-| first_name | VARCHAR(50) | NN |
-| last_name | VARCHAR(80) | NN |
-| pesel | CHAR(11) | NN, UQ |
-| email | VARCHAR(120) | UQ |
-| phone | VARCHAR(20) | |
-| birth_date | DATE | NN |
+| first_name | VARCHAR(50) | NOT NULL |
+| last_name | VARCHAR(80) | NOT NULL |
+| pesel | CHAR(11) | NOT NULL, UNIQUE |
+| email | VARCHAR(120) | UNIQUE |
+| phone | VARCHAR(20) |  |
+| birth_date | DATE | NOT NULL |
 
-### teacher (dziecko `person`)
+### 2. teacher (dziecko person)
+
 | Kolumna | Typ | Uwagi |
 | --- | --- | --- |
 | person_id | INT | PK, FK → person.id |
 | title | VARCHAR(30) | np. „mgr”, „dr” |
-| hire_date | DATE | NN |
+| hire_date | DATE | NOT NULL |
 
-### class
+### 3. class
+
 | Kolumna | Typ | Uwagi |
 | --- | --- | --- |
 | id | INT | PK |
-| name | VARCHAR(5) | NN, UQ, np. „2B” |
-| year_level | TINYINT | NN, CHECK 1–4 |
+| name | VARCHAR(5) | NOT NULL, UNIQUE, np. „2B” |
+| year_level | TINYINT | NOT NULL, CHECK 1–4 |
 | profile | VARCHAR(50) | np. „mat-fiz” |
-| homeroom_teacher_id | INT | UQ, FK → teacher.person_id, może być NULL |
+| homeroom_teacher_id | INT | UNIQUE, FK → teacher.person_id, może być NULL |
 
 Strzałka idzie tylko z klasy do wychowawcy. `teacher` nie ma kolumny z klasą, żeby tabele nie wskazywały na siebie nawzajem.
 
-### student (dziecko `person`)
+### 4. student (dziecko person)
+
 | Kolumna | Typ | Uwagi |
 | --- | --- | --- |
 | person_id | INT | PK, FK → person.id |
-| class_id | INT | NN, FK → class.id |
-| register_number | TINYINT | NN; UQ razem z `class_id` |
+| class_id | INT | NOT NULL, FK → class.id |
+| register_number | TINYINT | NOT NULL; UNIQUE razem z class_id |
 
-### user_account
+### 5. user_account
+
 | Kolumna | Typ | Uwagi |
 | --- | --- | --- |
 | id | INT | PK |
-| person_id | INT | NN, UQ, FK → person.id |
-| login | VARCHAR(50) | NN, UQ |
-| password_hash | VARCHAR(255) | NN |
-| role | ENUM('student','teacher') | NN |
-| created_at | DATETIME | NN, domyślnie teraz |
+| person_id | INT | NOT NULL, UNIQUE, FK → person.id |
+| login | VARCHAR(50) | NOT NULL, UNIQUE |
+| password_hash | VARCHAR(255) | NOT NULL |
+| role | ENUM(‘student’,’teacher’) | NOT NULL |
+| created_at | DATETIME | NOT NULL, domyślnie teraz |
 
-### subject
+### 6. subject
+
 | Kolumna | Typ | Uwagi |
 | --- | --- | --- |
 | id | INT | PK |
-| name | VARCHAR(60) | NN, UQ |
-| short_name | VARCHAR(10) | NN, UQ |
+| name | VARCHAR(60) | NOT NULL, UNIQUE |
+| short_name | VARCHAR(10) | NOT NULL, UNIQUE |
 
-### classroom
+### 7. classroom
+
 | Kolumna | Typ | Uwagi |
 | --- | --- | --- |
 | id | INT | PK |
-| number | VARCHAR(10) | NN, UQ |
-| floor | TINYINT | NN |
-| seats | SMALLINT | NN, CHECK > 0 |
+| number | VARCHAR(10) | NOT NULL, UNIQUE |
+| floor | TINYINT | NOT NULL |
+| seats | SMALLINT | NOT NULL, CHECK > 0 |
 
-### day_off
+### 8. day_off
+
 | Kolumna | Typ | Uwagi |
 | --- | --- | --- |
 | id | INT | PK |
-| date_from | DATE | NN |
-| date_to | DATE | NN, CHECK date_to ≥ date_from |
-| reason | VARCHAR(100) | NN, np. „ferie zimowe” |
+| date_from | DATE | NOT NULL |
+| date_to | DATE | NOT NULL, CHECK date_to ≥ date_from |
+| reason | VARCHAR(100) | NOT NULL, np. „ferie zimowe” |
 
-## Moduł B: plan i lekcje
+## Moduł B
 
-### lesson_slot
+### 9. lesson_slot
+
 | Kolumna | Typ | Uwagi |
 | --- | --- | --- |
 | id | INT | PK |
-| slot_number | TINYINT | NN, UQ |
-| start_time | TIME | NN |
-| end_time | TIME | NN, CHECK end_time > start_time |
+| slot_number | TINYINT | NOT NULL, UNIQUE |
+| start_time | TIME | NOT NULL |
+| end_time | TIME | NOT NULL, CHECK end_time > start_time |
 
-### teaching_assignment
+### 10. teaching_assignment
+
 | Kolumna | Typ | Uwagi |
 | --- | --- | --- |
 | id | INT | PK |
-| teacher_id | INT | NN, FK → teacher.person_id |
-| class_id | INT | NN, FK → class.id |
-| subject_id | INT | NN, FK → subject.id |
-| hours_per_week | TINYINT | NN, CHECK > 0 |
+| teacher_id | INT | NOT NULL, FK → teacher.person_id |
+| class_id | INT | NOT NULL, FK → class.id |
+| subject_id | INT | NOT NULL, FK → subject.id |
+| hours_per_week | TINYINT | NOT NULL, CHECK > 0 |
 
-UQ (`class_id`, `subject_id`): bez grup jeden przedmiot w klasie ma jednego nauczyciela.
+UNIQUE (class_id, subject_id): bez grup jeden przedmiot w klasie ma jednego nauczyciela.
 
-### timetable_entry (dane zmienne w czasie)
+### 11. timetable_entry (dane zmienne w czasie)
+
 | Kolumna | Typ | Uwagi |
 | --- | --- | --- |
 | id | INT | PK |
-| teaching_assignment_id | INT | NN, FK → teaching_assignment.id |
-| weekday | TINYINT | NN, CHECK 1–5 (poniedziałek–piątek) |
-| lesson_slot_id | INT | NN, FK → lesson_slot.id |
-| classroom_id | INT | NN, FK → classroom.id |
-| valid_from | DATE | NN |
+| teaching_assignment_id | INT | NOT NULL, FK → teaching_assignment.id |
+| weekday | TINYINT | NOT NULL, CHECK 1–5 (poniedziałek–piątek) |
+| lesson_slot_id | INT | NOT NULL, FK → lesson_slot.id |
+| classroom_id | INT | NOT NULL, FK → classroom.id |
+| valid_from | DATE | NOT NULL |
 | valid_to | DATE | NULL = obowiązuje nadal |
 
-### lesson
+### 12. lesson
+
 | Kolumna | Typ | Uwagi |
 | --- | --- | --- |
 | id | INT | PK |
-| timetable_entry_id | INT | NN, FK → timetable_entry.id |
-| lesson_date | DATE | NN; UQ razem z `timetable_entry_id` |
-| teacher_id | INT | NN, FK → teacher.person_id (kto faktycznie prowadził) |
-| topic | VARCHAR(255) | NN |
+| timetable_entry_id | INT | NOT NULL, FK → timetable_entry.id |
+| lesson_date | DATE | NOT NULL; UNIQUE razem z timetable_entry_id |
+| teacher_id | INT | NOT NULL, FK → teacher.person_id (kto faktycznie prowadził) |
+| topic | VARCHAR(255) | NOT NULL |
 
-### attendance
+### 13. attendance
+
 | Kolumna | Typ | Uwagi |
 | --- | --- | --- |
 | id | INT | PK |
-| lesson_id | INT | NN, FK → lesson.id |
-| student_id | INT | NN, FK → student.person_id |
-| status | ENUM('present','absent','late','excused') | NN, domyślnie 'present' |
+| lesson_id | INT | NOT NULL, FK → lesson.id |
+| student_id | INT | NOT NULL, FK → student.person_id |
+| status | ENUM(‘present’,’absent’,’late’,’excused’) | NOT NULL, domyślnie ‘present’ |
 
-UQ (`lesson_id`, `student_id`).
+UNIQUE (lesson_id, student_id).
 
-### substitution
+### 14. substitution
+
 | Kolumna | Typ | Uwagi |
 | --- | --- | --- |
 | id | INT | PK |
-| timetable_entry_id | INT | NN, FK → timetable_entry.id |
-| substitution_date | DATE | NN; UQ razem z `timetable_entry_id` |
-| kind | ENUM('substitute','moved','cancelled') | NN |
+| timetable_entry_id | INT | NOT NULL, FK → timetable_entry.id |
+| substitution_date | DATE | NOT NULL; UNIQUE razem z timetable_entry_id |
+| kind | ENUM(‘substitute’,’moved’,’cancelled’) | NOT NULL |
 | substitute_teacher_id | INT | FK → teacher.person_id, NULL gdy odwołana |
 | new_classroom_id | INT | FK → classroom.id, może być NULL |
-| note | VARCHAR(255) | |
+| note | VARCHAR(255) |  |
 
-### lucky_number
+### 15. lucky_number
+
 | Kolumna | Typ | Uwagi |
 | --- | --- | --- |
 | id | INT | PK |
-| day | DATE | NN, UQ |
-| number | TINYINT | NN, CHECK 1–40 |
+| day | DATE | NOT NULL, UNIQUE |
+| number | TINYINT | NOT NULL, CHECK 1–40 |
 
-### absence_excuse
+### 16. absence_excuse
+
 | Kolumna | Typ | Uwagi |
 | --- | --- | --- |
 | id | INT | PK |
-| student_id | INT | NN, FK → student.person_id |
-| date_from | DATE | NN |
-| date_to | DATE | NN, CHECK date_to ≥ date_from |
-| reason | VARCHAR(255) | NN |
-| status | ENUM('pending','accepted','rejected') | NN, domyślnie 'pending' |
+| student_id | INT | NOT NULL, FK → student.person_id |
+| date_from | DATE | NOT NULL |
+| date_to | DATE | NOT NULL, CHECK date_to ≥ date_from |
+| reason | VARCHAR(255) | NOT NULL |
+| status | ENUM(‘pending’,’accepted’,’rejected’) | NOT NULL, domyślnie ‘pending’ |
 | reviewed_by_teacher_id | INT | FK → teacher.person_id, NULL do rozpatrzenia |
-| submitted_at | DATETIME | NN |
+| submitted_at | DATETIME | NOT NULL |
 
-## Moduł C: oceny i informacje
+## Moduł C
 
-Moduł C wskazuje tylko na tabele z A. Wyjątek: wyzwalacz „nauczyciel ocenia tylko swój przedmiot” czyta `teaching_assignment` z B, ale to etap 3, kiedy wszystkie tabele już istnieją.
+### 17. grade_type
 
-### grade_type
 | Kolumna | Typ | Uwagi |
 | --- | --- | --- |
 | id | INT | PK |
-| name | VARCHAR(40) | NN, UQ, np. „sprawdzian” |
+| name | VARCHAR(40) | NOT NULL, UNIQUE, np. „sprawdzian” |
 
-### grade
+### 18. grade
+
 | Kolumna | Typ | Uwagi |
 | --- | --- | --- |
 | id | INT | PK |
-| student_id | INT | NN, FK → student.person_id |
-| subject_id | INT | NN, FK → subject.id |
-| teacher_id | INT | NN, FK → teacher.person_id |
-| grade_type_id | INT | NN, FK → grade_type.id |
-| value | TINYINT | NN, CHECK 1–6 |
-| issued_on | DATE | NN |
-| description | VARCHAR(255) | |
+| student_id | INT | NOT NULL, FK → student.person_id |
+| subject_id | INT | NOT NULL, FK → subject.id |
+| teacher_id | INT | NOT NULL, FK → teacher.person_id |
+| grade_type_id | INT | NOT NULL, FK → grade_type.id |
+| value | TINYINT | NOT NULL, CHECK 1–6 |
+| issued_on | DATE | NOT NULL |
+| description | VARCHAR(255) |  |
 
-### grade_history (dane zmienne w czasie)
+### 19. grade_history (dane zmienne w czasie)
+
 | Kolumna | Typ | Uwagi |
 | --- | --- | --- |
 | id | INT | PK |
-| grade_id | INT | NN, FK → grade.id, ON DELETE CASCADE |
-| old_value | TINYINT | NN |
-| new_value | TINYINT | NN |
-| changed_at | DATETIME | NN |
+| grade_id | INT | NOT NULL, FK → grade.id, ON DELETE CASCADE |
+| old_value | TINYINT | NOT NULL |
+| new_value | TINYINT | NOT NULL |
+| changed_at | DATETIME | NOT NULL |
 | reason | VARCHAR(255) | np. „poprawa sprawdzianu” |
 
-### test
+### 20. test
+
 | Kolumna | Typ | Uwagi |
 | --- | --- | --- |
 | id | INT | PK |
-| class_id | INT | NN, FK → class.id |
-| subject_id | INT | NN, FK → subject.id |
-| teacher_id | INT | NN, FK → teacher.person_id |
-| test_date | DATE | NN |
-| scope | VARCHAR(255) | NN |
-| announced_on | DATE | NN |
+| class_id | INT | NOT NULL, FK → class.id |
+| subject_id | INT | NOT NULL, FK → subject.id |
+| teacher_id | INT | NOT NULL, FK → teacher.person_id |
+| test_date | DATE | NOT NULL |
+| scope | VARCHAR(255) | NOT NULL |
+| announced_on | DATE | NOT NULL |
 
-### homework
+### 21. homework
+
 | Kolumna | Typ | Uwagi |
 | --- | --- | --- |
 | id | INT | PK |
-| class_id | INT | NN, FK → class.id |
-| subject_id | INT | NN, FK → subject.id |
-| teacher_id | INT | NN, FK → teacher.person_id |
-| assigned_on | DATE | NN |
-| due_on | DATE | NN, CHECK due_on ≥ assigned_on |
-| description | TEXT | NN |
+| class_id | INT | NOT NULL, FK → class.id |
+| subject_id | INT | NOT NULL, FK → subject.id |
+| teacher_id | INT | NOT NULL, FK → teacher.person_id |
+| assigned_on | DATE | NOT NULL |
+| due_on | DATE | NOT NULL, CHECK due_on ≥ assigned_on |
+| description | TEXT | NOT NULL |
 
-### homework_submission
+### 22. homework_submission
+
 | Kolumna | Typ | Uwagi |
 | --- | --- | --- |
 | id | INT | PK |
-| homework_id | INT | NN, FK → homework.id |
-| student_id | INT | NN, FK → student.person_id |
-| submitted_at | DATETIME | NN |
+| homework_id | INT | NOT NULL, FK → homework.id |
+| student_id | INT | NOT NULL, FK → student.person_id |
+| submitted_at | DATETIME | NOT NULL |
 
-UQ (`homework_id`, `student_id`).
+UNIQUE (homework_id, student_id).
 
-### remark
+### 23. remark
+
 | Kolumna | Typ | Uwagi |
 | --- | --- | --- |
 | id | INT | PK |
-| student_id | INT | NN, FK → student.person_id |
-| teacher_id | INT | NN, FK → teacher.person_id |
-| kind | ENUM('positive','negative') | NN |
-| content | VARCHAR(500) | NN |
-| created_at | DATETIME | NN |
+| student_id | INT | NOT NULL, FK → student.person_id |
+| teacher_id | INT | NOT NULL, FK → teacher.person_id |
+| kind | ENUM(‘positive’,’negative’) | NOT NULL |
+| content | VARCHAR(500) | NOT NULL |
+| created_at | DATETIME | NOT NULL |
 
-### announcement
+### 24. announcement
+
 | Kolumna | Typ | Uwagi |
 | --- | --- | --- |
 | id | INT | PK |
-| teacher_id | INT | NN, FK → teacher.person_id (autor) |
+| teacher_id | INT | NOT NULL, FK → teacher.person_id (autor) |
 | class_id | INT | FK → class.id, NULL = cała szkoła |
-| title | VARCHAR(150) | NN |
-| content | TEXT | NN |
-| published_at | DATETIME | NN |
+| title | VARCHAR(150) | NOT NULL |
+| content | TEXT | NOT NULL |
+| published_at | DATETIME | NOT NULL |
 
-## Jak zmieniać ten plik
-
-1. Chcesz zmienić cudzą tabelę: napisz do właściciela (issue na GitHubie albo czat).
-2. Właściciel zmienia tabelę i ten plik w jednym commicie.
-3. Zmiana, która psuje czyjś klucz obcy, wychodzi w checku na GitHubie, zanim trafi do wszystkich.
+## 

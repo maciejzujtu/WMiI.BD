@@ -1,6 +1,6 @@
 # Osoba C: oceny i informacje dla ucznia
 
-Moduł C to oceny i informacje, które dostaje uczeń. Tabele C wskazują tylko na tabele A, nie na B. Kolumny i klucze są w [SCHEMA.md](https://claude.ai/artifact/22gBbnWh87nCXtAy2u5CAF).
+Moduł C to oceny i informacje, które dostaje uczeń. Tabele C wskazują tylko na tabele A, nie na B. Kolumny i klucze są w [SCHEMA.md](../SCHEMA.md).
 
 ## Tabele (8)
 
@@ -39,7 +39,7 @@ Moduł C to oceny i informacje, które dostaje uczeń. Tabele C wskazują tylko 
 
 - Rodzaje ocen, oceny z całego roku z kilkoma poprawami, sprawdziany, zadania, uwagi i ogłoszenia
 
-## Lista zadań
+## TODO
 
 - [ ] Tabele modułu C w `sql/c` (można pisać od razu według SCHEMA.md)
 - [ ] Dane testowe modułu C

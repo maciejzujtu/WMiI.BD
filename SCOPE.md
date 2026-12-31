@@ -1,7 +1,5 @@
 # Baza danych szkoły: zakres projektu
 
-31 gru 2026 · @Maciej
-
 ## Temat “Baza danych szkoły”
 
 Baza danych to elektroniczny dziennik liceum, można inspirować się aplikacją Vulcan.  Nauczyciele wpisują lekcje, obecności i oceny, a uczniowie widzą w jednym miejscu wszystko o swoim dniu w szkole.
@@ -23,7 +21,7 @@ Baza danych to elektroniczny dziennik liceum, można inspirować się aplikacj�
 
 #### Ekrany
 
-Aplikacja ma część dla ucznia, która jest głównym produktem, mały panel nauczyciela, który dostarcza jej dane.
+Aplikacja ma część dla ucznia, która jest głównym produktem, i część dla nauczyciela podobnie jak na stronie e-dziennika.
 
 | Ekran | Użytkownik | Wyświetlane dane |
 | --- | --- | --- |
@@ -49,41 +47,16 @@ Wymóg GUI z kursu (dodawanie, edycja, usuwanie i przeglądanie jednej tabeli) p
 - Moduł B to kiedy i gdzie odbywają się lekcje,
 - Moduł C to oceny i informacje, które dostaje uczeń.
 
-| Moduł | Tabela | Co przechowuje |
-| --- | --- | --- |
-| A | person | Wspólne dane każdej osoby: imię, nazwisko, PESEL, e-mail, telefon |
-| A | student | Dane tylko ucznia: klasa, numer w dzienniku |
-| A | teacher | Dane tylko nauczyciela: tytuł, data zatrudnienia, klasa, której jest wychowawcą |
-| A | user\_account | Login, skrót hasła, rola (uczeń lub nauczyciel) |
-| A | class | Klasa, np. 2B, z profilem (mat-fiz, biol-chem) |
-| A | subject | Przedmioty: matematyka, polski, angielski |
-| A | classroom | Numer sali, piętro, liczba miejsc |
-| A | day\_off | Dni wolne od zajęć: święta, ferie, dni dyrektorskie |
-| B | teaching\_assignment | Kto uczy jakiego przedmiotu w jakiej klasie i ile godzin tygodniowo |
-| B | lesson\_slot | Dzwonki: lekcja 1 to 8:00 do 8:45 itd. |
-| B | timetable\_entry | Przydział w danym dniu tygodnia, na danej godzinie i w sali, z datami obowiązywania od i do |
-| B | lesson | Lekcja, która się odbyła danego dnia, z tematem |
-| B | attendance | Każdy uczeń na każdej lekcji: obecny, nieobecny, spóźniony lub usprawiedliwiony |
-| B | substitution | Lekcja prowadzona przez innego nauczyciela, przeniesiona lub odwołana |
-| B | lucky\_number | Szczęśliwy numerek na dany dzień |
-| B | absence\_excuse | Usprawiedliwienie nieobecności: uczeń zgłasza, wychowawca zatwierdza lub odrzuca |
-| C | grade\_type | Sprawdzian, kartkówka, odpowiedź ustna, zadanie domowe, aktywność |
-| C | grade | Ocena ucznia od 1 do 6 z przedmiotu, z rodzajem, datą i nauczycielem |
-| C | grade\_history | Wcześniejsza wartość oceny po poprawie, z datą i powodem |
-| C | test | Sprawdzian zapowiedziany dla klasy: przedmiot, data, zakres |
-| C | homework | Zadanie domowe dla klasy: przedmiot, data zadania, termin, opis |
-| C | homework\_submission | Oddane zadanie domowe: uczeń, data oddania, czy w terminie |
-| C | remark | Uwaga nauczyciela o uczniu, pozytywna lub negatywna |
-| C | announcement | Ogłoszenie dla całej szkoły lub klasy, z datą publikacji |
+Lista tabel z powiązaniami znajduje się w [SCHEMA.md](SCHEMA.md).
 
 ## Wymagania kursu
 
-Uzgodniony zakres spełnia wszystkie wymagania ze `CONTEXT.md` który jest przepisanym plikiem z kursu BD na Pegazie. Widoki, procedury i wyzwalacze poniżej to propozycje, a nie jakieś strict requirement tutaj.
+Uzgodniony zakres spełnia wszystkie wymagania z `CONTEXT.md` który jest przepisanym plikiem z kursu BD na Pegazie. Widoki, procedury i wyzwalacze poniżej to propozycje, a nie jakieś strict requirement tutaj.
 
 | Wymaganie | Jak baza je spełnia |
 | --- | --- |
-| 8 tabel na osobę, co najmniej 10 w sumie | 24 tabele, 8 na osobę (patrz wyżej) |
-| Atrybuty zmieniające się w czasie | timetable\_entry z datami obowiązywania od i do; grade\_history przechowuje wcześniejsze wartości ocen |
+| 8 tabel na osobę, co najmniej 10 w sumie | 24 tabele, 8 na osobę |
+| Atrybuty zmieniające się w czasie | `timetable_entry` z datami obowiązywania od i do; `grade_history` przechowuje wcześniejsze wartości ocen |
 | Dziedziczenie | person jako tabela nadrzędna, student i teacher jako podrzędne, każda w osobnej tabeli |
 | 10 widoków lub funkcji | Lista poniżej |
 | 5 procedur składowanych | Lista poniżej, proponowanych 6 |
@@ -106,7 +79,7 @@ Uzgodniony zakres spełnia wszystkie wymagania ze `CONTEXT.md` który jest przep
 
 **Procedury składowane (propozycja)**
 
-1. Dodanie ucznia: rekordy w person, student i user\_account naraz
+1. Dodanie ucznia: rekordy w person, student i user_account naraz
 2. Zapisanie lekcji z obecnością całej klasy domyślnie ustawioną na obecny, żeby nauczyciel zmieniał tylko wyjątki
 3. Dodanie lub poprawienie oceny z zapisem starej wartości w historii
 4. Przydzielenie zastępstwa
@@ -122,18 +95,18 @@ Uzgodniony zakres spełnia wszystkie wymagania ze `CONTEXT.md` który jest przep
 5. Klasa może mieć najwyżej 3 sprawdziany w tygodniu
 6. Nauczyciel może wystawić ocenę tylko z przedmiotu, którego uczy w klasie danego ucznia
 
-## Technologie
+## Tech Stack
 
 Baza działa na MySQL, aplikacja to strona internetowa w Pythonie, a całość uruchamia się jednym poleceniem przez Docker Compose.
 
-| Element | Wybór | Status |
-| --- | --- | --- |
-| Silnik bazy | MySQL, proponowana wersja 9.7 LTS (8.4 LTS też zadziała) | Zdecydowane: MySQL; wersja do potwierdzenia |
-| Język aplikacji | Python | Zdecydowane |
-| Rodzaj aplikacji | Strona internetowa | Zdecydowane |
-| Framework i sterownik | Flask z szablonami HTML, sterownik PyMySQL | Propozycja |
-| Środowisko | Docker Compose: kontener MySQL i kontener aplikacji, ten sam na każdym laptopie | Zdecydowane |
-| Dane testowe | Skrypt w Pythonie generujący uczniów, oceny i lekcje | Propozycja |
-| Sprawdzenie w GitHubie | Przy każdym pushu baza budowana od zera ze skryptów SQL | Propozycja |
+| Element | Wybór |
+| --- | --- |
+| Silnik bazy | MySQL |
+| Język aplikacji | Python |
+| Rodzaj aplikacji | Strona internetowa |
+| Framework i sterownik | Flask z szablonami HTML, sterownik PyMySQL |
+| Środowisko | Docker Compose: kontener MySQL i kontener aplikacji, ten sam na każdym laptopie |
+| Dane testowe | Skrypt w Pythonie generujący uczniów, oceny i lekcje |
+| Sprawdzenie w GitHubie | Przy każdym pushu baza budowana od zera ze skryptów SQL |
 
 Skrypty SQL leżą w osobnych folderach: tabele, widoki, procedury, wyzwalacze i dane testowe. MySQL nie pozwala wyzwalaczowi zmieniać tabeli, na której działa, ale żaden z zaproponowanych wyzwalaczy tego nie wymaga; błędy zgłaszają przez `SIGNAL`.
