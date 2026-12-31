@@ -42,7 +42,7 @@ Projekt należy oddać w terminie, który umożliwi wpisanie oceny z zaliczenia 
 5. Baza danych umożliwiająca przeprowadzanie aukcji internetowych.
 6. Baza danych pogotowia ratunkowego. Powinna gromadzić informacje o karetkach, zespołach ratowniczych (kto wchodzi w skład zespołu), wezwaniach i udzielonej pomocy, a także poniesionych kosztach.
 7. Baza danych firmy zajmującej się pośrednictwem w sprzedaży nieruchomości. Baza powinna mieć możliwość wykonywania analiz dochodowości i trendów w zapotrzebowaniu.
-8. Uproszczony system bankowy.
+8. ~~Uproszczony system bankowy.~~
 9. Baza danych do złożonej gry komputerowej.
 10. Baza danych parku wodnego, klubu fitness, SPA. Powinna umożliwiać sprzedaż różnego rodzaju biletów (jednorazowych, abonamentowych, grupowych), rezerwacje, przydział szafek itp.
-11. Baza danych serwisu naprawczego (samochody lub sprzęt RTV itp.). Baza powinna umożliwiać m.in. sprawdzanie stanu naprawy.
+11. ~~Baza danych serwisu naprawczego (samochody lub sprzęt RTV itp.). Baza powinna umożliwiać m.in. sprawdzanie stanu naprawy.~~
